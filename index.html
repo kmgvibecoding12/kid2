@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Тіл-Той — Үйрен! Учим казахский играя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sun:#FFC93C;
+    --sun-dark:#FFB100;
+    --sky:#3EC6FF;
+    --sky-dark:#1EA7E8;
+    --grass:#3DDC97;
+    --grass-dark:#22B573;
+    --berry:#FF5D8F;
+    --berry-dark:#E23E70;
+    --violet:#8B6DFF;
+    --cream:#FFF8EA;
+    --ink:#33314E;
+    --card-shadow: 0 10px 0 rgba(0,0,0,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Fredoka','Comic Sans MS','Segoe UI',system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fff6d6 0%, transparent 40%),
+      radial-gradient(circle at 90% 20%, #d7f7ff 0%, transparent 40%),
+      radial-gradient(circle at 50% 100%, #e3ffe9 0%, transparent 45%),
+      linear-gradient(180deg,#FFF8EA 0%, #EAFBFF 100%);
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.logo,.btn,.word-kz{ font-family:'Baloo 2','Comic Sans MS',sans-serif; }
+  .screen{ display:none; min-height:100vh; padding:24px 16px 60px; position:relative; }
+  .screen.active{ display:block; animation:fadeIn .4s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .top-decor{
+    position:fixed; top:0; left:0; right:0; height:70px; pointer-events:none; z-index:0;
+    background-repeat:no-repeat;
+  }
+  .cloud{ position:absolute; font-size:40px; opacity:.9; animation:drift 18s linear infinite; }
+  .cloud.c2{ animation-duration:26s; top:40px; font-size:30px;}
+  @keyframes drift{ from{transform:translateX(-10vw);} to{transform:translateX(110vw);} }
+
+  h1,h2,h3{ margin:0 0 8px; }
+  .hero-illustration{ margin-bottom:10px; }
+  .logo{
+    text-align:center; font-size:2.2rem; font-weight:900; color:var(--berry);
+    text-shadow: 3px 3px 0 #fff, 5px 5px 0 rgba(0,0,0,0.06);
+    margin-bottom:4px; letter-spacing:1px;
+  }
+  .logo span{ color:var(--sky-dark); }
+  .subtitle{ text-align:center; color:var(--ink); opacity:.75; margin-bottom:28px; font-size:1.05rem;}
+
+  /* PROFILE SELECT */
+  .profiles{
+    display:flex; flex-wrap:wrap; gap:24px; justify-content:center; max-width:1000px; margin:0 auto;
+    position:relative; z-index:1;
+  }
+  .profile-card{
+    background:#fff; border-radius:32px; padding:28px 22px; width:260px; text-align:center;
+    box-shadow:var(--card-shadow); cursor:pointer; border:4px solid transparent; position:relative;
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1), border-color .2s ease, box-shadow .2s ease;
+  }
+  .profile-card:hover{ transform:translateY(-10px) rotate(-1.5deg) scale(1.02); box-shadow:0 16px 0 rgba(0,0,0,0.08); }
+  .profile-card.zeine{ border-color:var(--berry); }
+  .profile-card.darmen{ border-color:var(--sky); }
+  .profile-card.sadiya{ border-color:var(--sun); }
+  .profile-card .confetti{ position:absolute; top:14px; right:18px; font-size:1.1rem; opacity:.7; }
+  .avatar{
+    width:130px;height:130px;border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center;
+    font-size:70px; box-shadow:inset 0 -8px 0 rgba(0,0,0,0.08), 0 0 0 8px rgba(255,255,255,0.6), 0 0 0 10px currentColor;
+    position:relative;
+  }
+  .zeine .avatar{ background:linear-gradient(160deg,#FFD1E3,#FF9EC0); color:#FFC2DA; }
+  .darmen .avatar{ background:linear-gradient(160deg,#CDEFFF,#8FDBFF); color:#BCE8FF; }
+  .sadiya .avatar{ background:linear-gradient(160deg,#FFF1BE,#FFD966); color:#FFE8A3; }
+  .profile-card h3{ font-size:1.4rem; }
+  .profile-card p{ margin:4px 0 14px; opacity:.7; font-size:.95rem;}
+  .btn{
+    display:inline-block; border:none; border-radius:999px; padding:14px 28px; font-weight:700;
+    font-size:1.05rem; cursor:pointer; color:#fff; box-shadow:0 6px 0 rgba(0,0,0,0.15); transition:transform .15s ease, box-shadow .15s ease;
+    font-family:'Baloo 2',inherit; letter-spacing:.3px;
+  }
+  .btn:hover{ transform:translateY(-2px) scale(1.03); }
+  .btn:active{ transform:translateY(4px) scale(1); box-shadow:0 2px 0 rgba(0,0,0,0.15); }
+  .btn-berry{ background:var(--berry); }
+  .btn-sky{ background:var(--sky-dark); }
+  .btn-sun{ background:var(--sun-dark); }
+  .btn-grass{ background:var(--grass-dark); }
+  .btn-ghost{ background:#fff; color:var(--ink); border:3px solid #eee; box-shadow:none; }
+
+  .parent-link{ text-align:center; margin-top:34px; }
+  .parent-link a{ color:var(--violet); text-decoration:none; font-weight:700; font-size:.9rem; }
+
+  /* DASHBOARD */
+  .dash-header{
+    max-width:900px; margin:0 auto 20px; display:flex; align-items:center; justify-content:space-between;
+    background:#fff; border-radius:24px; padding:14px 22px; box-shadow:var(--card-shadow); flex-wrap:wrap; gap:12px;
+  }
+  .dash-header .who{ display:flex; align-items:center; gap:14px; }
+  .dash-header .who .mini-avatar{ width:56px;height:56px;border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:30px;}
+  .stars-box{ display:flex; align-items:center; gap:6px; font-weight:800; color:var(--sun-dark); font-size:1.1rem; }
+  .pet-box{ display:flex; align-items:center; gap:8px; font-weight:700; color:var(--grass-dark); }
+  .switch-btn{ font-size:.85rem; padding:8px 16px; }
+
+  .why-banner{
+    max-width:900px; margin:0 auto 24px; background:linear-gradient(120deg,var(--violet),#B79CFF);
+    color:#fff; border-radius:24px; padding:18px 24px; box-shadow:var(--card-shadow);
+    display:flex; align-items:center; gap:16px;
+  }
+  .why-banner .icon{ font-size:2.2rem; flex-shrink:0; }
+  .why-banner p{ margin:0; line-height:1.4; }
+
+  .cards-grid{ max-width:900px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .lesson-card{
+    background:linear-gradient(160deg,#ffffff,#fbfdff); border-radius:24px; padding:20px; box-shadow:var(--card-shadow);
+    position:relative; overflow:hidden; transition:transform .2s ease; border:3px solid #F3F0FF;
+  }
+  .lesson-card:hover{ transform:translateY(-4px); }
+  .lesson-card::after{
+    content:''; position:absolute; top:-30px; right:-30px; width:80px; height:80px; border-radius:50%;
+    background:radial-gradient(circle, rgba(139,109,255,0.12), transparent 70%);
+  }
+  .lesson-card .tag{
+    display:inline-block; background:var(--cream); color:var(--sun-dark); font-weight:800; font-size:.75rem;
+    padding:4px 10px; border-radius:999px; margin-bottom:10px;
+  }
+  .lesson-card .emoji-row{ font-size:2rem; margin-bottom:10px; }
+  .progress-bar{ height:12px; background:#eee; border-radius:999px; overflow:hidden; margin:10px 0; }
+  .progress-bar > div{ height:100%; background:linear-gradient(90deg,var(--grass),var(--grass-dark)); border-radius:999px; }
+
+  /* GAME AREA */
+  .game-wrap{ max-width:760px; margin:0 auto; background:#fff; border-radius:28px; padding:28px; box-shadow:var(--card-shadow); text-align:center; }
+  .game-wrap h2{ color:var(--berry); }
+  .flashcard{
+    background:linear-gradient(160deg,#FFF6D6,#FFE9A8); border-radius:24px; padding:30px; margin:20px auto; max-width:320px;
+    box-shadow:0 8px 0 rgba(0,0,0,0.08); cursor:pointer; user-select:none;
+  }
+  .flashcard .big-emoji{ font-size:5rem; }
+  .symbol-svg{ width:140px; margin:0 auto; }
+  .symbol-svg svg{ width:100%; height:auto; display:block; filter:drop-shadow(0 4px 0 rgba(0,0,0,0.08)); }
+  .flashcard .word-kz{ font-size:1.8rem; font-weight:900; color:var(--berry-dark); margin-top:10px; }
+  .flashcard .word-ru{ opacity:.6; font-size:1rem; }
+  .options{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:20px 0; }
+  .option-btn{
+    background:var(--sky); color:#fff; border:none; border-radius:18px; padding:16px 22px; font-size:1.05rem; font-weight:800;
+    cursor:pointer; box-shadow:0 5px 0 var(--sky-dark); font-family:inherit;
+  }
+  .option-btn.correct{ background:var(--grass); box-shadow:0 5px 0 var(--grass-dark); }
+  .option-btn.wrong{ background:var(--berry); box-shadow:0 5px 0 var(--berry-dark); }
+  .feedback{ min-height:32px; font-weight:800; font-size:1.1rem; margin-top:6px; }
+  .feedback.good{ color:var(--grass-dark); }
+  .feedback.bad{ color:var(--berry-dark); }
+
+  .story-box{ text-align:left; background:var(--cream); border-radius:20px; padding:20px; margin:16px 0; line-height:1.7; font-size:1.05rem; }
+  .story-box .kz{ font-weight:800; color:var(--berry-dark); }
+  .story-box .ru{ opacity:.65; font-size:.9rem; display:block; margin-bottom:10px;}
+
+  .stars-earned{ font-size:1.4rem; color:var(--sun-dark); font-weight:900; margin:14px 0; }
+
+  .nav-back{ max-width:900px; margin:0 auto 16px; }
+
+  /* PARENT PANEL */
+  .parent-table{ max-width:800px; margin:0 auto; background:#fff; border-radius:22px; padding:20px; box-shadow:var(--card-shadow); }
+  .parent-row{ display:flex; align-items:center; justify-content:space-between; padding:14px 8px; border-bottom:2px dashed #eee; gap:12px; flex-wrap:wrap; }
+  .parent-row:last-child{ border-bottom:none; }
+  .parent-row .name{ font-weight:800; display:flex; align-items:center; gap:10px; }
+  .mini{ width:40px;height:40px;border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:22px; }
+
+  footer{ text-align:center; margin-top:40px; opacity:.5; font-size:.8rem; }
+
+  @media (max-width:480px){
+    .logo{ font-size:1.6rem; }
+    .profile-card{ width:100%; max-width:300px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-decor">
+  <div class="cloud" style="top:10px; left:5%;">☁️</div>
+  <div class="cloud c2" style="left:40%;">☁️</div>
+  <div class="cloud" style="top:20px; left:75%; animation-duration:22s;">☁️</div>
+</div>
+
+<!-- SCREEN 1: PROFILE SELECT -->
+<section id="screen-select" class="screen active">
+  <div class="hero-illustration" aria-hidden="true">
+    <svg viewBox="0 0 800 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:0 auto;">
+      <ellipse cx="400" cy="170" rx="380" ry="18" fill="#DFF6C8"/>
+      <path d="M0 140 Q200 90 400 140 T800 140 V180 H0 Z" fill="#3DDC97" opacity="0.55"/>
+      <path d="M0 155 Q200 120 400 155 T800 155 V180 H0 Z" fill="#22B573" opacity="0.5"/>
+      <circle cx="670" cy="50" r="34" fill="#FFC93C"/>
+      <g opacity="0.9">
+        <path d="M300 140 V95 Q340 65 380 95 V140 Z" fill="#FFF6D6" stroke="#E8B96A" stroke-width="3"/>
+        <path d="M295 98 Q340 55 385 98" fill="none" stroke="#E8B96A" stroke-width="4"/>
+        <rect x="330" y="112" width="20" height="28" fill="#B5651D" rx="2"/>
+        <circle cx="340" cy="70" r="5" fill="#E8B96A"/>
+      </g>
+      <g font-size="26">
+        <text x="120" y="60">☁️</text>
+        <text x="520" y="45">☁️</text>
+        <text x="60" y="130">🌾</text>
+        <text x="430" y="150">🌷</text>
+        <text x="220" y="150">🌷</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="logo">Тіл-Той <span>Үйрен!</span></div>
+  <p class="subtitle">Выбери себя, и я подберу игры именно для тебя 🎈</p>
+
+  <div class="profiles">
+    <div class="profile-card zeine" onclick="selectProfile('zeine')">
+      <div class="confetti">✨</div>
+      <div class="avatar">👧</div>
+      <h3>Зейне</h3>
+      <p>9 лет · слова, диалоги и истории</p>
+      <button class="btn btn-berry">Играть!</button>
+    </div>
+    <div class="profile-card darmen" onclick="selectProfile('darmen')">
+      <div class="confetti">🌟</div>
+      <div class="avatar">🧒</div>
+      <h3>Дармен</h3>
+      <p>7 лет · буквы, слоги и квесты</p>
+      <button class="btn btn-sky">Играть!</button>
+    </div>
+    <div class="profile-card sadiya" onclick="selectProfile('sadiya')">
+      <div class="confetti">🎈</div>
+      <div class="avatar">👶</div>
+      <h3>Садия</h3>
+      <p>4 года · звуки, песенки, картинки</p>
+      <button class="btn btn-sun">Играть!</button>
+    </div>
+  </div>
+
+  <div class="parent-link"><a href="#" onclick="showScreen('screen-parent');return false;">👀 Панель для родителей</a></div>
+</section>
+
+<!-- SCREEN 2: DASHBOARD -->
+<section id="screen-dashboard" class="screen">
+  <div class="dash-header">
+    <div class="who">
+      <div class="mini-avatar" id="dashAvatar">👧</div>
+      <div>
+        <div style="font-weight:900;font-size:1.2rem;" id="dashName">Зейне</div>
+        <div class="pet-box"><span id="petEmoji">🐾</span> <span id="petName">Питомец растёт вместе с тобой!</span></div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div class="stars-box">⭐ <span id="starCount">0</span></div>
+      <button class="btn btn-ghost switch-btn" onclick="showScreen('screen-select')">Сменить</button>
+    </div>
+  </div>
+
+  <div class="why-banner">
+    <div class="icon">💡</div>
+    <p id="whyText">Почему это важно — узнаешь здесь!</p>
+  </div>
+
+  <div class="cards-grid" id="lessonsGrid"></div>
+</section>
+
+<!-- SCREEN 3: GAME -->
+<section id="screen-game" class="screen">
+  <div class="nav-back"><button class="btn btn-ghost" onclick="showScreen('screen-dashboard')">← Назад к занятиям</button></div>
+  <div class="game-wrap" id="gameWrap"></div>
+</section>
+
+<!-- SCREEN 4: PARENT PANEL -->
+<section id="screen-parent" class="screen">
+  <div class="nav-back"><button class="btn btn-ghost" onclick="showScreen('screen-select')">← Назад</button></div>
+  <div class="logo" style="font-size:1.6rem;">Панель родителя</div>
+  <p class="subtitle">Прогресс каждого ребёнка</p>
+  <div class="parent-table" id="parentTable"></div>
+</section>
+
+<footer>Тіл-Той · учим казахский язык играя 🇰🇿</footer>
+
+<script>
+/* ---------------- DATA ---------------- */
+const PROFILES = {
+  zeine: {
+    name:'Зейне', age:9, emoji:'👧', color:'berry', pet:'🦊', petName:'Лисёнок Тілші',
+    why:'Казахский язык — часть твоей истории и культуры. Чем лучше ты его знаешь, тем больше дверей открывается: в учёбе, в будущей профессии и в понимании своих корней и своей страны.',
+    lessons:[
+      {id:'z1', tag:'Слова', emojis:'📚🗣️', title:'Новые слова', desc:'Расширяем словарный запас', progress:60, type:'flashcards', deck:'animals'},
+      {id:'z2', tag:'Диалог', emojis:'💬👋', title:'Простой диалог', desc:'Знакомство и приветствие', progress:30, type:'dialogue'},
+      {id:'z3', tag:'Чтение', emojis:'📖✨', title:'Мини-история', desc:'Читаем короткий рассказ', progress:10, type:'story'},
+      {id:'z4', tag:'Отан', emojis:'🇰🇿🦅', title:'Ұлттық рәміздер', desc:'Флаг, герб, гимн и Байтерек', progress:0, type:'symbols'},
+    ]
+  },
+  darmen: {
+    name:'Дармен', age:7, emoji:'🧒', color:'sky', pet:'🐶', petName:'Щенок Айна',
+    why:'Зная казахский, ты сможешь дружить с ещё большим числом ребят, понимать надписи вокруг и участвовать в конкурсах по всему Казахстану!',
+    lessons:[
+      {id:'d1', tag:'Буквы', emojis:'🔤🎈', title:'Алфавит', desc:'Учим буквы и звуки', progress:70, type:'flashcards', deck:'alphabet'},
+      {id:'d2', tag:'Слова', emojis:'🐫🍎', title:'Первые слова', desc:'Сопоставь слово и картинку', progress:45, type:'match'},
+      {id:'d3', tag:'Квест', emojis:'🗺️⭐', title:'Квест "Степь"', desc:'Собери звёзды в игре', progress:20, type:'flashcards', deck:'nature'},
+      {id:'d4', tag:'Отан', emojis:'🇰🇿🗼', title:'Ұлттық рәміздер', desc:'Флаг, герб, гимн и Байтерек', progress:0, type:'symbols'},
+    ]
+  },
+  sadiya: {
+    name:'Садия', age:4, emoji:'👶', color:'sun', pet:'🐣', petName:'Цыплёнок Күн',
+    why:'Казахский — это язык, на котором говорит бабушка! С ним можно понимать любимые песенки и мультики.',
+    lessons:[
+      {id:'s1', tag:'Звуки', emojis:'🐘🔊', title:'Животные', desc:'Слушай и повторяй', progress:80, type:'flashcards', deck:'animals-audio'},
+      {id:'s2', tag:'Цвета', emojis:'🎨🌈', title:'Цвета', desc:'Найди нужный цвет', progress:50, type:'flashcards', deck:'colors'},
+      {id:'s3', tag:'Песенка', emojis:'🎵🧸', title:'Песенка', desc:'Простая считалочка', progress:15, type:'story'},
+      {id:'s4', tag:'Отан', emojis:'🇰🇿🎈', title:'Ұлттық рәміздер', desc:'Тудың түсі, гимн, Байтерек', progress:0, type:'symbols'},
+    ]
+  }
+};
+
+const DECKS = {
+  animals:[
+    {kz:'мысық', ru:'кошка', emoji:'🐱'},
+    {kz:'ит', ru:'собака', emoji:'🐶'},
+    {kz:'жылқы', ru:'лошадь', emoji:'🐴'},
+    {kz:'қой', ru:'овца', emoji:'🐑'},
+    {kz:'түйе', ru:'верблюд', emoji:'🐫'},
+    {kz:'құс', ru:'птица', emoji:'🐦'},
+    {kz:'балық', ru:'рыба', emoji:'🐟'},
+    {kz:'қоян', ru:'заяц', emoji:'🐰'},
+    {kz:'аю', ru:'медведь', emoji:'🐻'},
+    {kz:'бөрі', ru:'волк', emoji:'🐺'},
+  ],
+  'animals-audio':[
+    {kz:'сиыр', ru:'корова', emoji:'🐮'},
+    {kz:'қоян', ru:'заяц', emoji:'🐰'},
+    {kz:'аю', ru:'медведь', emoji:'🐻'},
+    {kz:'мысық', ru:'кошка', emoji:'🐱'},
+    {kz:'ит', ru:'собака', emoji:'🐶'},
+    {kz:'құс', ru:'птица', emoji:'🐦'},
+  ],
+  alphabet:[
+    {kz:'алма', ru:'яблоко', emoji:'🍎'},
+    {kz:'нан', ru:'хлеб', emoji:'🍞'},
+    {kz:'су', ru:'вода', emoji:'💧'},
+    {kz:'үй', ru:'дом', emoji:'🏠'},
+    {kz:'кітап', ru:'книга', emoji:'📕'},
+    {kz:'қалам', ru:'ручка', emoji:'✏️'},
+    {kz:'доп', ru:'мяч', emoji:'⚽'},
+    {kz:'күн', ru:'солнце', emoji:'☀️'},
+  ],
+  colors:[
+    {kz:'қызыл', ru:'красный', emoji:'🔴'},
+    {kz:'көк', ru:'синий', emoji:'🔵'},
+    {kz:'сары', ru:'жёлтый', emoji:'🟡'},
+    {kz:'жасыл', ru:'зелёный', emoji:'🟢'},
+    {kz:'ақ', ru:'белый', emoji:'⚪'},
+    {kz:'қара', ru:'чёрный', emoji:'⚫'},
+    {kz:'қызғылт', ru:'розовый', emoji:'🌸'},
+    {kz:'күлгін', ru:'фиолетовый', emoji:'🟣'},
+  ],
+  nature:[
+    {kz:'дала', ru:'степь', emoji:'🌾'},
+    {kz:'тау', ru:'гора', emoji:'⛰️'},
+    {kz:'өзен', ru:'река', emoji:'🏞️'},
+    {kz:'орман', ru:'лес', emoji:'🌲'},
+    {kz:'аспан', ru:'небо', emoji:'🌤️'},
+    {kz:'жұлдыз', ru:'звезда', emoji:'⭐'},
+    {kz:'ай', ru:'луна', emoji:'🌙'},
+    {kz:'гүл', ru:'цветок', emoji:'🌷'},
+  ]
+};
+
+const STORIES = {
+  zeine:[
+    { title:'Алдар Көсе және сараң бай', parts:[
+        {kz:'Ертеде Алдар Көсе есімді ақылды әрі әзілқой жігіт өмір сүрген.', ru:'Давным-давно жил умный и весёлый парень по имени Алдар Косе.'},
+        {kz:'Ол бір сараң байды сабақ үйретуге шешті.', ru:'Он решил проучить одного жадного бая.'},
+        {kz:'Алдар Көсе байды тапқырлықпен алдап, кедейлердің түйесін қайтарып берді.', ru:'Алдар Косе перехитрил бая и вернул бедным людям их верблюда.'},
+        {kz:'Сол күннен бастап ел оны «ең тапқыр жігіт» деп атады.', ru:'С того дня люди стали звать его «самым находчивым парнем».'}
+      ]},
+    { title:'Қожанасырдың даналығы', parts:[
+        {kz:'Қожанасыр деген дана әрі әзілқой қария болған.', ru:'Жил мудрый и весёлый старик по имени Кожанасыр.'},
+        {kz:'Бір күні көрші одан есегін сұрап алды.', ru:'Однажды сосед попросил у него осла.'},
+        {kz:'Қожанасыр: «Есегім үйде жоқ» деп жауап берді, сол сәтте үйден есек дауысы шықты.', ru:'Кожанасыр ответил: «Осла нет дома», но в этот момент из дома раздался крик осла.'},
+        {kz:'Көрші таң қалды, ал Қожанасыр күліп: «Есекке сенесің бе, маған ба?» деді.', ru:'Сосед удивился, а Кожанасыр со смехом сказал: «Ты веришь ослу или мне?»'}
+      ]},
+    { title:'Кішкентай түйе', parts:[
+        {kz:'Кішкентай түйе далада серуендеп жүрді.', ru:'Маленький верблюжонок гулял по степи.'},
+        {kz:'Ол досын — құлынды кездестірді.', ru:'Он встретил друга — жеребёнка.'},
+        {kz:'Олар бірге өзенге дейін жүгірді.', ru:'Они вместе побежали до реки.'},
+        {kz:'Күн батқанда, екеуі де үйге қайтты.', ru:'Когда солнце село, оба вернулись домой.'}
+      ]},
+    { title:'Батыр мен жұлдыз', parts:[
+        {kz:'Батыр түнде аспанға қарады.', ru:'Батыр ночью смотрел на небо.'},
+        {kz:'Ол ең жарық жұлдызды тапты.', ru:'Он нашёл самую яркую звезду.'},
+        {kz:'Жұлдыз оған жол көрсетті.', ru:'Звезда указала ему путь.'},
+        {kz:'Батыр үйіне қауіпсіз жетті.', ru:'Батыр благополучно добрался домой.'}
+      ]},
+    { title:'Достық туралы ертегі', parts:[
+        {kz:'Қоян мен түлкі бір орманда тұрды.', ru:'Заяц и лиса жили в одном лесу.'},
+        {kz:'Бір күні қоян адасып қалды.', ru:'Однажды заяц заблудился.'},
+        {kz:'Түлкі оған жол тауып берді.', ru:'Лиса помогла ему найти дорогу.'},
+        {kz:'Содан бері олар үздік дос болды.', ru:'С тех пор они стали лучшими друзьями.'}
+      ]}
+  ],
+  darmen:[
+    { title:'Алдар Көсенің тапқырлығы', parts:[
+        {kz:'Алдар Көсе жолда сараң байды кездестірді.', ru:'Алдар Косе встретил на дороге жадного бая.'},
+        {kz:'Бай оған: «Ақшаң бар ма?» деп сұрады.', ru:'Бай спросил его: «Есть ли у тебя деньги?»'},
+        {kz:'Алдар күліп: «Менде ақыл бар!» деді.', ru:'Алдар с улыбкой ответил: «У меня есть ум!»'},
+        {kz:'Сөйтіп ол байды тапқырлығымен таң қалдырды.', ru:'Так он удивил бая своей находчивостью.'}
+      ]},
+    { title:'Қожанасыр мен есек', parts:[
+        {kz:'Қожанасыр базарға есегімен барды.', ru:'Кожанасыр поехал на базар на своём осле.'},
+        {kz:'Жолда бала: «Неге жаяу жүрсіз?» деп сұрады.', ru:'По дороге мальчик спросил: «Почему вы идёте пешком?»'},
+        {kz:'Қожанасыр күліп: «Есегім шаршамасын деп!» деді.', ru:'Кожанасыр с улыбкой ответил: «Чтобы осёл не устал!»'}
+      ]},
+    { title:'Күлкі күшік', parts:[
+        {kz:'Күшік бақшада ойнады.', ru:'Щенок играл в саду.'},
+        {kz:'Ол допты тапты.', ru:'Он нашёл мяч.'},
+        {kz:'Күшік қуанып секірді.', ru:'Щенок радостно прыгал.'}
+      ]},
+    { title:'Алма ағашы', parts:[
+        {kz:'Балалар бақшада алма жинады.', ru:'Дети собирали яблоки в саду.'},
+        {kz:'Алма қызыл әрі тәтті болды.', ru:'Яблоки были красные и сладкие.'},
+        {kz:'Олар анасына алма әкелді.', ru:'Они принесли яблоки маме.'}
+      ]},
+    { title:'Жаңбыр мен қуыршақ', parts:[
+        {kz:'Сыртта жаңбыр жауды.', ru:'На улице шёл дождь.'},
+        {kz:'Қыз үйде қуыршақпен ойнады.', ru:'Девочка играла дома с куклой.'},
+        {kz:'Жаңбыр тоқтағанда, күн шықты.', ru:'Когда дождь закончился, вышло солнце.'}
+      ]}
+  ],
+  sadiya:[
+    { title:'Алдар Көсе күледі', parts:[
+        {kz:'Алдар Көсе — күлкіш жігіт.', ru:'Алдар Косе — весёлый парень.'},
+        {kz:'Ол әрдайым ақылды әрі мейірімді.', ru:'Он всегда умный и добрый.'},
+        {kz:'Балалар оны жақсы көреді.', ru:'Дети его любят.'}
+      ]},
+    { title:'Қожанасыр және есек', parts:[
+        {kz:'Қожанасырдың есегі бар.', ru:'У Кожанасыра есть осёл.'},
+        {kz:'Есек: «И-а! И-а!» дейді.', ru:'Осёл говорит: «Иа-иа!»'},
+        {kz:'Қожанасыр есекпен күледі.', ru:'Кожанасыр смеётся вместе с осликом.'}
+      ]},
+    { title:'Мияу мысық', parts:[
+        {kz:'Мысық: «Мияу!»', ru:'Кошка говорит: «Мяу!»'},
+        {kz:'Ит: «Аф-аф!»', ru:'Собака говорит: «Гав-гав!»'},
+        {kz:'Олар бірге ойнайды.', ru:'Они играют вместе.'}
+      ]},
+    { title:'Сары күн', parts:[
+        {kz:'Күн сары әрі жылы.', ru:'Солнце жёлтое и тёплое.'},
+        {kz:'Бала күнге күледі.', ru:'Малыш улыбается солнцу.'}
+      ]},
+    { title:'Кішкентай құс', parts:[
+        {kz:'Құс ағашта әнге басады.', ru:'Птичка поёт на дереве.'},
+        {kz:'Ол «Күк-күк!» дейді.', ru:'Она говорит: «Тюк-тюк!»'},
+        {kz:'Балалар оны тыңдайды.', ru:'Дети её слушают.'}
+      ]}
+  ]
+};
+
+const SYMBOL_SVGS = {
+  flag: `<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="200" height="130" rx="10" fill="#00AFCA"/>
+      <rect x="0" y="0" width="16" height="130" fill="#FEC50C"/>
+      <g fill="#FEC50C" opacity="0.9">
+        <rect x="3" y="8" width="10" height="4"/><rect x="3" y="18" width="10" height="4"/>
+        <rect x="3" y="28" width="10" height="4"/><rect x="3" y="38" width="10" height="4"/>
+        <rect x="3" y="48" width="10" height="4"/><rect x="3" y="58" width="10" height="4"/>
+        <rect x="3" y="68" width="10" height="4"/><rect x="3" y="78" width="10" height="4"/>
+        <rect x="3" y="88" width="10" height="4"/><rect x="3" y="98" width="10" height="4"/>
+        <rect x="3" y="108" width="10" height="4"/><rect x="3" y="118" width="10" height="4"/>
+      </g>
+      <circle cx="112" cy="48" r="20" fill="#FEC50C"/>
+      <g stroke="#FEC50C" stroke-width="3">
+        <line x1="112" y1="10" x2="112" y2="20"/><line x1="112" y1="76" x2="112" y2="86"/>
+        <line x1="74" y1="48" x2="84" y2="48"/><line x1="140" y1="48" x2="150" y2="48"/>
+        <line x1="86" y1="22" x2="93" y2="29"/><line x1="131" y1="67" x2="138" y2="74"/>
+        <line x1="138" y1="22" x2="131" y2="29"/><line x1="93" y1="67" x2="86" y2="74"/>
+      </g>
+      <path d="M92 92 Q112 78 132 92 Q126 100 112 100 Q98 100 92 92 Z" fill="#FEC50C"/>
+      <path d="M108 92 Q112 88 116 92" fill="none" stroke="#00AFCA" stroke-width="1.5"/>
+    </svg>`,
+  emblem: `<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="70" cy="70" r="62" fill="#00AFCA"/>
+      <circle cx="70" cy="70" r="62" fill="none" stroke="#FEC50C" stroke-width="4"/>
+      <circle cx="70" cy="70" r="28" fill="none" stroke="#FEC50C" stroke-width="4"/>
+      <g stroke="#FEC50C" stroke-width="2.5">
+        <line x1="70" y1="42" x2="70" y2="98"/><line x1="42" y1="70" x2="98" y2="70"/>
+        <line x1="50" y1="50" x2="90" y2="90"/><line x1="90" y1="50" x2="50" y2="90"/>
+      </g>
+      <circle cx="70" cy="70" r="7" fill="#FEC50C"/>
+      <path d="M18 78 Q34 40 58 34 Q40 55 40 90 Q26 88 18 78 Z" fill="#FEC50C"/>
+      <path d="M122 78 Q106 40 82 34 Q100 55 100 90 Q114 88 122 78 Z" fill="#FEC50C"/>
+      <path d="M70 6 L75 18 L88 18 L78 26 L82 39 L70 31 L58 39 L62 26 L52 18 L65 18 Z" fill="#FEC50C"/>
+    </svg>`,
+  baiterek: `<svg viewBox="0 0 140 170" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="70" cy="160" rx="55" ry="8" fill="#DFF6C8"/>
+      <path d="M55 160 L60 70 M85 160 L80 70 M70 160 L70 60" stroke="#E8B96A" stroke-width="5" fill="none"/>
+      <path d="M60 70 Q70 55 80 70" stroke="#E8B96A" stroke-width="5" fill="none"/>
+      <circle cx="70" cy="45" r="26" fill="#FEC50C"/>
+      <circle cx="70" cy="45" r="26" fill="none" stroke="#00AFCA" stroke-width="3"/>
+      <circle cx="70" cy="45" r="10" fill="#00AFCA" opacity="0.5"/>
+    </svg>`,
+  anthem: `<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="70" cy="70" r="62" fill="#FEC50C"/>
+      <g fill="#00AFCA">
+        <circle cx="50" cy="95" r="12"/><circle cx="95" cy="85" r="12"/>
+        <rect x="60" y="35" width="5" height="60"/><rect x="105" y="25" width="5" height="60"/>
+        <path d="M60 35 L110 25 V35 L60 45 Z"/>
+      </g>
+    </svg>`
+};
+
+const SYMBOLS = [
+  { svg:SYMBOL_SVGS.flag, kz:'Ту', ru:'Флаг',
+    sadiya:'Бұл — біздің туымыз! Ол көк түсті.',
+    darmen:'Қазақстанның туы көк түсті, ортасында алтын күн мен қыран бейнеленген.',
+    zeine:'Қазақстан туы 1992 жылы қабылданған. Көк түс — аспан мен бейбітшілікті, алтын күн — өмірді, қыран — еркіндікті білдіреді.' },
+  { svg:SYMBOL_SVGS.emblem, kz:'Елтаңба', ru:'Герб',
+    sadiya:'Бұл — біздің таңбамыз.',
+    darmen:'Елтаңбада шаңырақ пен қыран бейнеленген — бұл біздің отбасы мен елдігіміздің белгісі.',
+    zeine:'Елтаңбада шаңырақ — отбасы мен бірлікті, қос қыран — күш пен қорғауды білдіреді.' },
+  { svg:SYMBOL_SVGS.anthem, kz:'Әнұран', ru:'Гимн',
+    sadiya:'Бұл — біздің әнұранымыз, оны бірге айтамыз!',
+    darmen:'Әнұран — елдің әні. Оны мереке кездерінде бірге айтамыз.',
+    zeine:'Мемлекеттік әнұран — елдің тәуелсіздігі мен мақтанышының белгісі.' },
+  { svg:SYMBOL_SVGS.baiterek, kz:'Байтерек', ru:'Байтерек',
+    sadiya:'Бұл — Байтерек, үлкен де әдемі мұнара.',
+    darmen:'Байтерек — Астанадағы белгілі мұнара, өмір ағашын білдіреді.',
+    zeine:'Байтерек — Астанадағы 97 метрлік мұнара, қазақ халқының өмір ағашы туралы аңызын білдіреді.' }
+];
+
+let state = { profile:null, stars:{ zeine:0, darmen:0, sadiya:0 } };
+
+/* ---------------- NAV ---------------- */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='screen-parent') renderParentPanel();
+}
+
+function selectProfile(key){
+  state.profile = key;
+  renderDashboard();
+  showScreen('screen-dashboard');
+}
+
+/* ---------------- DASHBOARD ---------------- */
+function renderDashboard(){
+  const p = PROFILES[state.profile];
+  document.getElementById('dashAvatar').textContent = p.emoji;
+  document.getElementById('dashName').textContent = p.name;
+  document.getElementById('petEmoji').textContent = p.pet;
+  document.getElementById('petName').textContent = p.petName + ' — растёт вместе с тобой!';
+  document.getElementById('starCount').textContent = state.stars[state.profile];
+  document.getElementById('whyText').textContent = p.why;
+
+  const grid = document.getElementById('lessonsGrid');
+  grid.innerHTML = '';
+  p.lessons.forEach(l=>{
+    const card = document.createElement('div');
+    card.className = 'lesson-card';
+    card.innerHTML = `
+      <span class="tag">${l.tag}</span>
+      <div class="emoji-row">${l.emojis}</div>
+      <h3>${l.title}</h3>
+      <p style="opacity:.7;margin:0 0 8px;">${l.desc}</p>
+      <div class="progress-bar"><div style="width:${l.progress}%"></div></div>
+      <button class="btn btn-grass" style="margin-top:8px;width:100%;" onclick="openLesson('${l.id}')">Начать</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function findLesson(id){
+  const p = PROFILES[state.profile];
+  return p.lessons.find(l=>l.id===id);
+}
+
+/* ---------------- GAME RENDER ---------------- */
+function openLesson(id){
+  const lesson = findLesson(id);
+  showScreen('screen-game');
+  if(lesson.type==='flashcards') renderFlashcards(lesson);
+  else if(lesson.type==='match') renderMatch(lesson);
+  else if(lesson.type==='dialogue') renderDialogue(lesson);
+  else if(lesson.type==='story') renderStory(lesson);
+  else if(lesson.type==='symbols') renderSymbols(lesson);
+}
+
+function addStars(n){
+  state.stars[state.profile]+=n;
+}
+
+function renderFlashcards(lesson){
+  const deck = [...DECKS[lesson.deck]].sort(()=>Math.random()-0.5);
+  let idx = 0, correctCount = 0;
+  const wrap = document.getElementById('gameWrap');
+
+  function draw(){
+    if(idx >= deck.length){
+      addStars(correctCount);
+      wrap.innerHTML = `
+        <h2>Молодец! 🎉</h2>
+        <div class="stars-earned">Ты заработал ⭐ ${correctCount} звёзд!</div>
+        <button class="btn btn-grass" onclick="renderDashboard();showScreen('screen-dashboard')">К занятиям</button>
+      `;
+      return;
+    }
+    const card = deck[idx];
+    const wrongs = deck.filter(d=>d.ru!==card.ru).sort(()=>Math.random()-0.5).slice(0,2);
+    const opts = [card, ...wrongs].sort(()=>Math.random()-0.5);
+
+    wrap.innerHTML = `
+      <h2>${lesson.title}</h2>
+      <p style="opacity:.6;">Слово ${idx+1} из ${deck.length}</p>
+      <div class="flashcard" onclick="speak('${card.kz}')">
+        <div class="big-emoji">${card.emoji}</div>
+        <div class="word-kz">${card.kz}</div>
+        <div class="word-ru">🔊 нажми, чтобы услышать</div>
+      </div>
+      <p>Как переводится слово <b>«${card.kz}»</b>?</p>
+      <div class="options" id="optsRow">
+        ${opts.map(o=>`<button class="option-btn" data-ru="${o.ru}" onclick="checkAnswer(this,'${card.ru}')">${o.ru}</button>`).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+    `;
+  }
+
+  window.checkAnswer = function(btn, correctRu){
+    const fb = document.getElementById('feedback');
+    const isCorrect = btn.dataset.ru === correctRu;
+    document.querySelectorAll('#optsRow .option-btn').forEach(b=>b.disabled=true);
+    if(isCorrect){
+      btn.classList.add('correct');
+      fb.textContent = 'Дұрыс! Правильно! ⭐';
+      fb.className = 'feedback good';
+      correctCount++;
+    } else {
+      btn.classList.add('wrong');
+      fb.textContent = `Почти! Правильный ответ: ${correctRu}`;
+      fb.className = 'feedback bad';
+    }
+    setTimeout(()=>{ idx++; draw(); }, 1100);
+  };
+
+  draw();
+}
+
+function renderMatch(lesson){
+  renderFlashcards(lesson); // same interaction pattern, simplified reuse
+}
+
+function speak(text){
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'kk-KZ';
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function renderDialogue(lesson){
+  const wrap = document.getElementById('gameWrap');
+  wrap.innerHTML = `
+    <h2>${lesson.title}</h2>
+    <div class="story-box">
+      <span class="ru">Здравствуй!</span>
+      <span class="kz">— Сәлеметсіз бе!</span>
+    </div>
+    <div class="story-box">
+      <span class="ru">Как тебя зовут?</span>
+      <span class="kz">— Атың кім?</span>
+    </div>
+    <div class="story-box">
+      <span class="ru">Меня зовут Зейне.</span>
+      <span class="kz">— Менің атым Зейне.</span>
+    </div>
+    <button class="btn btn-berry" onclick="finishSimple()">Понятно, дальше!</button>
+    <div class="feedback" id="feedback"></div>
+  `;
+}
+
+function renderStory(lesson){
+  const stories = STORIES[state.profile];
+  let storyIdx = 0;
+  const wrap = document.getElementById('gameWrap');
+
+  function drawStory(){
+    if(storyIdx >= stories.length){
+      wrap.innerHTML = `
+        <h2>Ты прочитал(а) все истории! 📚</h2>
+        <div class="stars-earned">Готов(а) подвести итог?</div>
+        <button class="btn btn-grass" onclick="renderDashboard();showScreen('screen-dashboard')">К занятиям</button>
+      `;
+      return;
+    }
+    const story = stories[storyIdx];
+    wrap.innerHTML = `
+      <h2>${story.title}</h2>
+      <p style="opacity:.6;">История ${storyIdx+1} из ${stories.length}</p>
+      ${story.parts.map(p=>`
+        <div class="story-box">
+          <span class="kz">${p.kz}</span>
+          <span class="ru">${p.ru}</span>
+        </div>
+      `).join('')}
+      <button class="btn btn-sky" onclick="readAloud(${storyIdx})" style="margin-bottom:10px;">🔊 Послушать историю</button>
+      <br>
+      <button class="btn btn-berry" onclick="drawRetell(${storyIdx})">Дальше — рассказать, о чём история</button>
+    `;
+  }
+
+  window.readAloud = function(i){
+    const story = stories[i];
+    speak(story.parts.map(p=>p.kz).join(' '));
+  };
+
+  window.drawRetell = function(i){
+    wrap.innerHTML = `
+      <h2>О чём была история «${stories[i].title}»?</h2>
+      <p style="opacity:.7;">Расскажи своими словами (вслух родителям или напиши коротко ниже) — о чём эта история?</p>
+      <textarea id="retellInput" rows="4" style="width:100%;border-radius:16px;border:3px solid #eee;padding:14px;font-family:inherit;font-size:1rem;resize:vertical;" placeholder="Например: жеребёнок и верблюжонок подружились и гуляли вместе..."></textarea>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn btn-grass" style="margin-top:12px;" onclick="submitRetell(${i})">Готово!</button>
+    `;
+  };
+
+  window.submitRetell = function(i){
+    const val = document.getElementById('retellInput').value.trim();
+    const fb = document.getElementById('feedback');
+    if(val.length < 3){
+      fb.textContent = 'Попробуй рассказать чуть подробнее 🙂';
+      fb.className = 'feedback bad';
+      return;
+    }
+    addStars(3);
+    fb.textContent = 'Керемет! Отличный пересказ! +3 ⭐';
+    fb.className = 'feedback good';
+    setTimeout(()=>{ storyIdx++; drawStory(); }, 1200);
+  };
+
+  drawStory();
+}
+
+function finishSimple(){
+  addStars(3);
+  const wrap = document.getElementById('gameWrap');
+  wrap.innerHTML = `
+    <h2>Тамаша! Отлично! 🎉</h2>
+    <div class="stars-earned">+3 ⭐ звезды</div>
+    <button class="btn btn-grass" onclick="renderDashboard();showScreen('screen-dashboard')">К занятиям</button>
+  `;
+}
+
+function renderSymbols(lesson){
+  let idx = 0;
+  const wrap = document.getElementById('gameWrap');
+
+  function drawCard(){
+    if(idx >= SYMBOLS.length){
+      drawQuiz();
+      return;
+    }
+    const s = SYMBOLS[idx];
+    wrap.innerHTML = `
+      <h2>${lesson.title}</h2>
+      <p style="opacity:.6;">${idx+1} / ${SYMBOLS.length}</p>
+      <div class="flashcard" onclick="speak('${s.kz}')">
+        <div class="symbol-svg">${s.svg}</div>
+        <div class="word-kz">${s.kz}</div>
+        <div class="word-ru">${s.ru} · 🔊 нажми, чтобы услышать</div>
+      </div>
+      <div class="story-box"><span class="kz">${s[state.profile]}</span></div>
+      <button class="btn btn-berry" onclick="nextSymbol()">Дальше</button>
+    `;
+  }
+
+  window.nextSymbol = function(){ idx++; drawCard(); };
+
+  function drawQuiz(){
+    let qIdx = 0, correctCount = 0;
+    const order = [...SYMBOLS].sort(()=>Math.random()-0.5);
+
+    function drawQ(){
+      if(qIdx >= order.length){
+        addStars(correctCount + 2);
+        wrap.innerHTML = `
+          <h2>Тамаша! Отлично! 🎉</h2>
+          <div class="stars-earned">Ты узнал(а) национальные символы Казахстана!<br>+${correctCount + 2} ⭐</div>
+          <button class="btn btn-grass" onclick="renderDashboard();showScreen('screen-dashboard')">К занятиям</button>
+        `;
+        return;
+      }
+      const s = order[qIdx];
+      const wrongs = SYMBOLS.filter(x=>x.ru!==s.ru).sort(()=>Math.random()-0.5).slice(0,2);
+      const opts = [s, ...wrongs].sort(()=>Math.random()-0.5);
+      wrap.innerHTML = `
+        <h2>Что означает слово?</h2>
+        <div class="flashcard"><div class="symbol-svg">${s.svg}</div><div class="word-kz">${s.kz}</div></div>
+        <div class="options" id="optsRow">
+          ${opts.map(o=>`<button class="option-btn" data-ru="${o.ru}" onclick="checkSymbolAnswer(this,'${s.ru}')">${o.ru}</button>`).join('')}
+        </div>
+        <div class="feedback" id="feedback"></div>
+      `;
+      window.checkSymbolAnswer = function(btn, correctRu){
+        const fb = document.getElementById('feedback');
+        const isCorrect = btn.dataset.ru === correctRu;
+        document.querySelectorAll('#optsRow .option-btn').forEach(b=>b.disabled=true);
+        if(isCorrect){
+          btn.classList.add('correct'); fb.textContent = 'Дұрыс! Правильно! ⭐'; fb.className='feedback good'; correctCount++;
+        } else {
+          btn.classList.add('wrong'); fb.textContent = `Правильный ответ: ${correctRu}`; fb.className='feedback bad';
+        }
+        setTimeout(()=>{ qIdx++; drawQ(); }, 1100);
+      };
+    }
+    drawQ();
+  }
+
+  drawCard();
+}
+
+/* ---------------- PARENT PANEL ---------------- */
+function renderParentPanel(){
+  const table = document.getElementById('parentTable');
+  table.innerHTML = Object.keys(PROFILES).map(key=>{
+    const p = PROFILES[key];
+    const avgProgress = Math.round(p.lessons.reduce((a,l)=>a+l.progress,0)/p.lessons.length);
+    return `
+      <div class="parent-row">
+        <div class="name"><span class="mini">${p.emoji}</span> ${p.name} (${p.age} лет)</div>
+        <div style="flex:1;min-width:140px;">
+          <div class="progress-bar"><div style="width:${avgProgress}%"></div></div>
+        </div>
+        <div>⭐ ${state.stars[key]}</div>
+      </div>
+    `;
+  }).join('');
+}
+</script>
+</body>
+</html>
